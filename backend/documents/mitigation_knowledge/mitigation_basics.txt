@@ -1,0 +1,7 @@
+Mitigation projects reduce greenhouse gas emissions or improve carbon efficiency.
+Examples include solar generation, wind farms, electric mobility fleets, battery storage,
+process electrification, and industrial energy-efficiency retrofits.
+
+A finance proposal can be tagged as mitigation when it clearly links funding to
+measurable reductions in emissions intensity, absolute emissions, or fossil-fuel dependency.
+

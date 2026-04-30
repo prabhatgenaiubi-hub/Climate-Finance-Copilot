@@ -1,0 +1,815 @@
+                          Internship Project Report
+                Submitted in fulfillment of the requirement for the award of a
+
+                                  Certificate of Internship
+                                              in
+         “Developing a model using machine learning for classification of advances
+           under climate change mitigation, adaptation, or not climate finance.”
+
+
+                                        Submitted to
+
+
+
+
+                                       Submitted by
+                                   Anand Anubhav Das
+                            Department of Management Studies,
+                          Indian Institute of Technology, Roorkee
+
+
+
+                                 Under the Supervision of
+                                    Mr. Deepak Kumar
+                                    DGM, ESG Cell
+                                  Union Bank of India
+                                  Central Office, Mumbai
+
+
+
+
+1|Page
+                               Union Bank of India
+                                    CO, Mumbai
+
+
+                           INTERNSHIP PROJECT REPORT
+
+
+
+                                  CERTIFICATE
+
+         This is to certify that the work embodied in this dissertation entitled
+         “Developing a model using machine learning for classification of
+         advances under climate change mitigation, adaptation, or not climate
+         finance” being submitted by “Anand Anubhav Das” for fulfillment of the
+         requirement for the award of “Certificate” during the 2-month internship
+         programme is a record of a bonafide piece of work, which was carried out
+         by him under my supervision and guidance in the ESG Cell of Union Bank
+         of India, CO, Mumbai
+
+
+
+
+                                                                     Supervisor
+                                                             Mr. Deepak Kumar
+                                                        Deputy General Manager
+
+
+
+
+2|Page
+                                       Union Bank of India
+                                          CO, Mumbai
+
+
+                              CANDIDATE’S DECLARATION
+   .
+
+         I, Anand Anubhav Das, hereby declare that the report entitled “Developing a
+         model using machine learning for classification of advances under climate
+         change mitigation, adaptation, or not climate finance.” which is being submitted
+         to ESG Cell, in Union Bank of India, Mumbai, is my authentic work carried out
+         during internship.
+         I declare that my work has not been submitted in part or in full to any other
+         university or institution for the award of any certificate.
+
+
+
+
+                                                                   Anand Anubhav Das
+
+
+
+
+3|Page
+                                     Union Bank of India
+                                        CO, Mumbai
+
+
+
+                                ACKNOWLEDGEMENT
+
+I am sincerely grateful to Union Bank of India for providing me with the opportunity to
+undertake a two-month internship with the ESG Cell, and for allowing me to work on the
+project titled “Development of a model using machine learning to classify advances under
+climate change mitigation, adaptation, or not climate finance.”
+
+I would like to express my heartfelt thanks to Mr. Deepak Kumar, Head of the ESG Cell, for
+his guidance and encouragement throughout the course of the project. The commitment of the
+ESG Cell to integrate sustainability into banking operations provided the broader vision within
+which this project was conceptualized.
+
+My deepest gratitude goes to all the officers and staff at Union Bank of India for their constant
+support, insightful feedback, and technical guidance. Their expertise and patience played a vital
+role in shaping the direction and execution of this model.
+
+This internship has been an enriching experience that deepened my understanding of ESG
+practices in banking, climate finance frameworks, and the application of machine learning in
+real-world decision making. It has also allowed me to contribute meaningfully to the Bank’s
+ESG goals, for which I am truly grateful.
+
+Lastly, I would like to thank my academic institution and faculty for their encouragement and
+support during this internship.
+
+
+
+
+Anand Anubhav Das
+July, 2025
+
+Department of Management Studies
+IIT Roorkee
+
+
+
+
+4|Page
+                                    Union Bank of India
+                                       CO, Mumbai
+
+                          INTERNSHIP PROJECT REPORT
+
+
+                                      Table of Contents
+
+
+Chapter                                       Content                         Page
+                                                                              No.
+1            Executive Summary                                                6
+
+2            Introduction                                                     7
+                -   Global outlook
+                -   Bank’s position
+                -   Challenges and way forward
+3            Defining Climate Finance                                         10
+                -   Defining Mitigation
+                -   Defining Adaptation
+4            Industry Benchmarking                                            11
+                -   Project Gaia
+                -   OS Climate
+                -   Climatefinancebert
+
+5            Model Working Procedure                                          12
+                    5.1     Step 1- Text extraction
+                    5.2     Step 2- RBI BSR code sector filter
+                    5.3     Step 3- Adaptation checker & district extractor
+                    5.4     Step 4- Creating vector database
+                    5.5     Step 5- Classification
+                            5.5.1 Scope for modifications:
+
+6            User Interface                                                   19
+
+7            References                                                       20
+
+
+
+
+    5|Page
+                               Union Bank of India
+                                  CO, Mumbai
+
+
+
+                     INTERNSHIP PROJECT REPORT
+
+
+                              Executive Summary
+
+This internship project involved the development of “Climate Finance Classifier”, a
+Streamlit-based application designed for Union Bank of India to analyze uploaded
+documents (PDF, DOCX, TXT) and classify them for climate finance eligibility. The
+application leverages machine learning models and natural language processing to
+extract text, filter sectors, check adaptation measures, and classify documents
+based on mitigation and adaptation scores based on keyword matching, RAG
+similarity and LLM classification. The requirement of the model to be small in size
+and locally executable through CPU presented several technical challenges that
+were addressed during the internship.
+
+
+
+
+6|Page
+   2. Introduction
+
+The global financial landscape is increasingly shaped by the urgent need to address
+climate change, necessitating robust frameworks for climate finance classification.
+A model for such classification is critical to align financial systems with sustainability
+goals, as evidenced by recent regulatory developments and market dynamics. The
+Reserve Bank of India (RBI) and the Securities and Exchange Board of India (SEBI)
+have introduced guidelines that underscore this necessity, while international
+frameworks like the EU Taxonomy and the Carbon Border Adjustment Mechanism
+(CBAM) further highlight the global push for standardized climate finance practices.
+
+The RBI’s draft disclosure framework on climate-related financial risks, released in
+February 2024, mandates regulated entities to report on governance, strategy, risk
+management, and metrics/targets, aiming to integrate climate risk into mainstream
+financial compliance. This reflects India’s recognition of climate change as a threat
+to financial stability, yet the lack of a unified taxonomy for classifying green
+activities poses challenges in data granularity and reliability. Similarly, SEBI’s
+Business Responsibility and Sustainability Reporting (BRSR) guidelines, introduced in
+2021 and expanded in 2023, require listed companies to disclose ESG
+(Environmental, Social, Governance) metrics, including Scope 1, 2, and 3 emissions.
+However, the absence of a standardized classification system limits comparability
+and increases the risk of greenwashing, where entities misrepresent their
+sustainability credentials.
+
+On the international front, the EU Taxonomy provides a science-based framework to
+identify economic activities substantially contributing to climate mitigation or
+adaptation, ensuring no significant harm to other environmental goals. This model,
+adopted widely, sets a benchmark for classifying sustainable investments, yet its
+adoption in India remains limited due to contextual differences. The CBAM, effective
+from 2023 in a transitional phase and fully from 2026, imposes carbon pricing on
+imports to prevent carbon leakage, aligning prices with the EU Emissions Trading
+System (ETS). This mechanism pressures non-EU producers, including those in India,
+to decarbonize, but without a local classification model, Indian firms struggle to
+assess and report embedded emissions accurately.
+
+Carbon markets and taxes further amplify the need for a classification model. Global
+carbon markets, including the EU ETS, have seen exponential growth since 2005,
+with prices varying widely due to inconsistent methodologies. Carbon taxes, as
+proposed in India’s decarbonization strategy, aim to reduce emissions to 0.9
+gigatonnes by 2030 from 2.7 gigatonnes in 2021, but their effectiveness hinges on
+clear definitions of taxable activities.
+
+There       are      various      ESG       scoring      agencies,       such      as
+  MSCI ESG Research: One of the largest providers, offering ratings for over 14,000
+equity and fixed-income issuers, using a sector-relative letter scale (AAA to CCC) to
+
+7|Page
+measure resilience to sustainability risks.
+   Sustainalytics: A Morningstar subsidiary, providing ESG risk ratings for over 20,000
+companies across 172 countries, focusing on unmanaged risks with a "low, medium,
+high" risk categorization.
+   Bloomberg ESG Data Services: Covers more than 11,800 companies in over 100
+countries, offering disclosure scores based on 2,000 ESG fields, with a 0-100 scale.
+   Refinitiv (formerly Thomson Reuters): Assesses 11,800+ companies on relative
+ESG performance across ten themes, using a percentile rank (A+ to D-) and updating
+data biweekly.
+   FTSE Russell: Rates 7,200 securities in 47 markets, using an exposure-weighted
+average score aligned with UN Sustainable Development Goals, based on public data.
+    S&P Global: Integrates ESG analysis with credit ratings, covering corporate,
+sovereign, and municipal sectors, using a double materiality approach with 62
+industry-specific questionnaires.
+   Moody’s ESG Solutions (Vigeo Eiris): Combines ESG assessments with credit risk
+analysis, leveraging acquisitions like Four Twenty Seven for climate risk data.
+     Fitch Ratings: Offers ESG ratings, with recent insights into sovereigns,
+supranationals, and agencies, integrating sustainability into credit frameworks.
+    CDP (Carbon Disclosure Project): A not-for-profit focusing on environmental
+data, offering A-D scores based on climate, water, and forest management, with A-
+List recognition as a status symbol.
+    CRISIL ESG Ratings & Analytics: An India-based subsidiary of CRISIL Ratings,
+designed to monitor ESG risks for financial exposures, tailored to local markets.
+
+They offer ratings to attract investors, but their methodologies differ, leading to
+inconsistent evaluations. Recent developments, like India’s 2024 budget
+announcement of a climate finance taxonomy and the RBI’s proposed Climate Risk
+Information System, signal progress, yet implementation lags. A classification model
+is thus essential to standardize definitions, enhance transparency, mitigate
+greenwashing, and align domestic policies with global standards, ensuring India’s
+financial sector supports its 2070 net-zero target effectively.
+
+                                                        As can be seen from Page 129
+                                                        of the Integrated Annual
+                                                        Report of Union Bank of India,
+                                                        the scope of sustainable
+                                                        finance reporting presently is
+                                                        able to cover only direct
+                                                        schemes such as
+                                                        Union Green Home Loan,
+                                                        Union Green Miles
+                                                        Union     Green    Corporate
+                                                        Deposit, Green Bonds, PM
+                                                        KUSUM
+
+
+However, the bank does finance many projects that can be classified under Climate
+Finance, but is presently uncaptured due to various factors such as:
+   Lack of Awareness Among Processing Officers:
+    • Branch-level officers may lack sufficient training or understanding of climate
+
+8|Page
+      finance concepts, such as the RBI’s draft disclosure framework (2024) or EU
+      Taxonomy criteria. Without knowledge of what constitutes a climate finance
+      project (e.g., renewable energy, energy efficiency), they may not flag
+      eligible projects during processing, leading to underreporting.
+  Lack of Time on Part of the Branch Manager:
+   • Branch managers often juggle multiple responsibilities, including loan
+      approvals, customer service, and regulatory compliance. The time-intensive
+      task of reviewing loan portfolios for climate finance eligibility may be
+      deprioritized, especially if it’s not mandated with clear deadlines, resulting
+      in missed opportunities for accurate reporting.
+  Absence of Standard Operating Procedures (SoPs):
+   • Without formalized SoPs outlining steps to identify, classify, and report
+      climate finance projects, branches may not operate on those lines. For
+      instance, there may be no protocol to assess projects for climate finance or
+      carbon market standards, leading to ad-hoc decisions and incomplete data
+      submission to the bank’s central reporting system.
+  No Dedicated Portal or Technology for Classification:
+   • The absence of a specialized digital platform or tool to classify projects and
+      calculate climate-related metrics (e.g., emissions reductions, rio markers,
+      adaptation scores) forces manual processes.
+  Inadequate Data Collection Mechanisms:
+   • Branches may not have systems to collect detailed project data (e.g., energy
+      usage, climate finance specific expenses) required for climate finance
+      classification. This gap prevents accurate assessment against RBI’s climate
+      risk metrics, leaving eligible projects unreported.
+  Resource Constraints:
+   • Branches with limited staff or budget may struggle to allocate resources for
+      climate finance classification, especially if it’s seen as an additional burden
+      rather than a core function. This can lead to overlooking eligible projects
+      during peak operational periods.
+
+E.g.- A project financed in Rajasthan might have used rainwater harvesting to adapt
+to decreasing groundwater levels, but the same might not have been captured as
+climate finance; a project in Assam might have had to incur additional costs to make
+the structure earthquake/landslide resilient, but escaping climate finance
+reporting.
+As a result of this underreporting, Union Bank of India is presently unable to score
+highly on the global ESG scoring standards. Here is a snippet of S&P Global ESG Score
+for 2024:
+
+
+
+
+9|Page
+Here, the score in “Environmental” Category is very low, since the agency might not
+have been able to pick data in key areas of sustainable finance and decarbonization
+strategy, as can be seen in the data hereunder:
+
+
+
+
+Hence, the proposed model to analyze uploaded documents (PDF, DOCX, TXT) and
+classify them for climate finance eligibility (Mitigation/Adaptation/Both Mitigation
+and Adaptation/Not Climate Finance) aims to automate the process without human
+intervention, leading to accurate reporting of sustainability data.
+
+    3. Defining Climate Finance
+
+Climate finance has become a pivotal tool in India to combat the escalating impacts
+of climate change, channeling funds toward sustainable and resilient development.
+Defined by the World Bank (WB) and Multilateral Development Banks (MDBs) as
+financial resources for low-emission and climate-resilient initiatives, climate finance
+encompasses climate change mitigation, adaptation, and related efforts.
+Mitigation focuses on reducing greenhouse gas emissions as given in the figure
+(consisting of Scope 1, Scope 2 and Scope 3 emissions), through various methods
+such as solar power plants or
+energy-efficient industrial
+retrofits, aligning with the
+RBI’s      draft     disclosure
+framework        (2024)     and
+India’s draft climate finance
+taxonomy (2024), which
+prioritize renewable energy
+and       green       hydrogen
+projects.
+
+Adaptation          enhances
+
+10 | P a g e
+resilience to climate impacts, such as constructing flood-resistant infrastructure or
+promoting drought-tolerant crops in vulnerable regions, as emphasized by the MDBs’
+focus on India’s climate-vulnerable states.
+
+Eligibility for climate finance in India includes projects with measurable
+environmental benefits, such as wind energy installations, afforestation under the
+National Afforestation Programme, or electric vehicle adoption, as per the
+International Capital Market Association (ICMA) and Loan Market Association (LMA)
+Green Bond Principles, adapted to Indian contexts. The EU Taxonomy’s criteria,
+requires a substantial contribution to mitigation (e.g., 50% emission reduction from
+baseline scenarios like coal-based power) or adaptation in climate-vulnerable areas.
+Baseline scenarios, representing business-as-usual emissions (e.g., 2.7 gigatonnes
+CO2e in 2021 per India’s decarbonization strategy), are compared to project
+outcomes (e.g., 0.9 gigatonnes by 2030), with differences (e.g., 1.8 gigatonnes
+reduction) determining eligibility. Adaptation classification mandates projects in
+climate vulnerability areas—identified via India’s Climate Hazard and Vulnerability
+Assessment (CHVA)—such as coastal Odisha or arid Rajasthan, ensuring relevance to
+local risks like cyclones or droughts.
+
+Ineligible activities include coal-based power plants, high-emission steel production
+without carbon capture, and non-sustainable urban sprawl, as excluded by India’s
+draft policy and the WB’s greenwashing cautions. CHVA, or Climate Hazard
+Vulnerability Analysis, maps vulnerability across districts, guiding adaptation
+investments.
+
+    4. Industry Benchmarking
+
+To proceed further, I analyzed the recent developments in the field related to this
+project.     Some        of     the      relevant    developments         include:
+Project Gaia : Developed by Bank for International Settlements, The Bank of Spain, The
+Deutsche Bundesbank and the European Central Bank, it takes publicly available
+corporate reports, converts into formatted reports, analyzes through an NLP model,
+and returns climate related indicators for data visualization
+It has been trained in more than 2000 documents from 187 financial institutions over
+a period of 4 years.
+BNP Paribas, GS, Amazon: OS Climate OS Climate is an open source non profit
+platform having analytical tools on investment alignment with climate goals,
+measuring physical risk and resilience, and transition scenario analysis. However, it
+cannot be used for this project, since it deals with Climate Risk Analysis, not Climate
+Finance Classification.
+ETH Zurich: ClimatefinanceBERT
+ETH Zurich has developed an ML model - ClimatefinanceBERT for climate finance
+classification, but it is a closed source software and is presently used for research
+purposes. It is pre trained on 2.7 million dataset from OECD records to classify
+finances under climate change adaptation or climate change mitigation using
+keyword analysis in NLP. However, since Union Bank of India wants a proprietory
+model, I plan on using similar techniques and proceeding in that direction.
+
+
+
+
+11 | P a g e
+    5. Model working procedure
+
+The model has been created using Microsoft Visual Studio Code and Python version
+3.13.5. The folder structure of the project is given hereunder:
+
+C:\Users\Anand\Project\climateclassifier\
+├── data\
+│ ├── adaptation_maps\
+│ │ ├── districts.xlsx                 #contains list of all districts of India
+│ │ ├── all_district_chva.xlsx         #district-wise CHVA risks
+│ ├── classified\
+│ ├── filtered\
+│ ├── labeled\
+│ ├── processed\
+│ ├── raw\
+│ ├── vulnerabilities\
+│ ├── rbi_sector_mapping.xlsx          #BSR sector codes, weights(yes/no/maybe)
+├── documents\
+│ ├── mitigation_knowledge\            #mitigation related files for RAG
+│ ├── adaptation_knowledge\            #adaptation related files for RAG
+├── models\                            #transformer models
+├── src\                               #contains all python code files
+│ ├── _pycache_
+│ ├── _init_.py
+│ ├── extract_text.py
+│ ├── extract_and_save_all.py
+│ ├── cache_model.py
+│ ├── sector_filter.py
+│ ├── adaptation_checker.py
+│ ├── classify.py
+│ ├── rag_engine.py
+├── ui\
+│ ├── ap.log                           #records UI logs
+│ ├── ap.py                            #streamlit user interface for uploading
+├── vector_db\
+│ ├── index.faiss
+│ │ ├── index.faiss
+│ │ ├── index.pkl
+│ ├── store.pkl                        #vector database for RAG
+├── venv
+├── README.txt
+├── requirements.txt                   #contains       list     of      dependencies
+
+
+
+
+12 | P a g e
+               5.1.   Step 1- Text extraction
+
+When the user uploads a file in the UI, it gets uploaded to climateclassifier\data\raw.
+Since our input data points consist of digital pdf, scanned pdf or word files, the
+extract_text.py in climateclassifier\src tries to convert the pdf/word to text file for
+further processing and saves it as a .txt file in climateclassifier\data\processed
+However, if the length of text detected is less than 100, the code detects a scanned
+pdf and tries to extract text using OCR (Optical Character Recognition).
+It uses Poppler (via pdf2image) to convert PDF pages into images and Tesseract (via
+pytesseract) for OCR to handle scanned or complex PDFs, converting them into
+machine-readable text. The extracted text is then saved as a .txt file in
+climateclassifier\data\processed, enabling further analysis by other scripts. This
+forms the foundational data input for the classifier.
+
+               5.2.   Step 2- RBI BSR sector filter
+
+The first checkpoint in the model is the RBI BSR Sector Code, which is generally
+present in all of the loan process notes. The model detects the RBI BSR code and
+compares it with the rbi_sector_mapping.xlsx excel file, in which I have manually
+assigned weights of yes/no/maybe to Mitigation/Adaptation/Not Climate Finance
+for the activities under every sector code.
+If a specific RBI BSR Sector code, such as mining/quarrying has been marked as
+mitigation: no, adaptation: no, not climate finance: yes; then the model will not
+send the file for further processing, and give the output as “Not Climate Finance”.
+
+For all other cases, it assigns heuristic weights of yes: 3, maybe:2, no: 0 and saves
+these as sector_weights.csv in climateclassifier\data\filtered, along with a copy of
+the text file of the process note for further processing.
+
+               5.3.   Step 3- Adaptation checker
+
+The model reads the districts.xlsx file, extracts a list of district names (handling
+multiple names separated by "/"), and returns a unique set of district names that
+match with the text file, with error handling for missing columns or file issues.
+Similarly, load_vulnerabilities() loads the all_district_chva.xlsx file, which contains
+risk    data    for   districts,     ensuring    the     "district"   column     exists.
+
+The data for the different climate hazards mentioned in the all_district_chva.xlsx
+file has been collected from IMD Pune Climate Hazard Vulnerability Atlas,
+Vulnerability Atlas of India- BMTPC, and NDMA- National Disaster Management
+Authority of India. The risks in range low to moderate have been left blank, whereas
+moderate risk to a district for a specific risk has been designated as 3, high as 4 and
+very high as 5.
+
+The map_risk_value() function converts numerical risk values (3, 4, 5) from CHVA
+into qualitative labels ("moderate," "high," "very high"), ignoring null or invalid
+inputs. The core check_districts() function orchestrates the process: it creates the
+output directory if needed, loads district and vulnerability data, and iterates over
+text files in FILTERED_DIR. For each file, it uses regular expressions to match district
+names against the text, employing both exact and partial matches (e.g., handling
+
+13 | P a g e
+"/" separators). Matched districts are cross-referenced with CHVA data to extract
+risk profiles (e.g., flood, drought,etc), which are stored in a list of dictionaries after
+separating the “risk_” from “risk_drought”.
+
+ The processed text is saved to the output directory, and results (filename, districts,
+vulnerabilities) are compiled into a CSV file (district_vulnerabilities.csv). Both of
+these are stored in climateclassifier\data\vulnerabilities for further processing.
+
+               5.4.   Step 4- Creating vector database
+
+The code in rag_engine.py uses essential imports, including torch for GPU support,
+langchain_community for document handling and vector storage, autotokenizer
+from transformer for tokenization, and pandas for Excel processing. Logging is
+configured to track operations and errors. Key paths are defined: DOCS_DIR
+(../documents) for source files, VECTOR_DB_DIR (../vector_db) for the output
+database, and MODEL_NAME (sentence-transformers/all-MiniLM-L6-v2) for
+embeddings.
+
+Langchain, a framework for building context-aware applications, integrates
+document loading (e.g., PyPDFDirectoryLoader) and vector storage (FAISS, or
+Facebook AI Similarity Search), enabling seamless data pipelines. Hugging Face
+provides the AutoTokenizer and base model of climatebert/distilroberta-base-
+climate-f, optimizing tokenization for climate-specific text. FAISS (Facebook AI
+Similarity Search) is a library for efficient similarity search and clustering of dense
+vectors, used here to store and query embedded text segments. Tokenization splits
+text into manageable units, with tokenize_and_split_docs() using a tokenizer to
+create segments of up to 400 tokens, overlapping by 80 tokens to preserve context,
+logged for monitoring.
+
+Chunking is implemented via pre_chunk_text(), dividing large texts into 2000-
+character blocks to avoid tokenization errors, a critical step for handling lengthy
+documents. Embedding converts these segments into high-dimensional vectors (384
+dimensions for all-MiniLM-L6-v2) using HuggingFaceEmbeddings, capturing semantic
+meaning for similarity searches. The embedding process leverages GPU (cuda) or
+CPU, with a cache at C:/Users/Anand/.cache/huggingface/hub for efficiency.
+However, since our local system does not have cuda or remote server accessibility,
+it successfully operates on CPU as fallback.
+
+The build_vector_store() function processes files from mitigation_knowledge and
+adaptation_knowledge subdirectories, handling TXT (read and segment), XLSX
+(column extraction), and PDF (page content loading) formats. Segments are
+embedded, stored in FAISS, and saved as index.faiss and store.pkl after clearing the
+existing database directory with shutil.rmtree.
+
+The 384-dimensional embeddings balance accuracy and performance, though
+dimensionality can be adjusted based on model choice. Chunking and overlap ensure
+context retention, critical for RAG accuracy.
+
+Presently, the RAG folders contain various documents from India’s Draft Policy,
+CEEW, MDB joint methodology, ICMA/LMA Guidance, IDFC common principles, Rio
+
+14 | P a g e
+markers document, RBI discussion paper, and EU Taxonomy. If any updates, or new
+documents need to be added/deleted to/from the RAG repository, then the files
+can be accessed in C drive, going to
+C:\Users\Anand\Project\climateclassifier\documents , then adding the files in the
+correct directory (adaptation_knowledge or mitigation_knowledge), and then
+running the C:\Users\Anand\Project\climateclassifier\src\rag_engine.py in
+Powershell of VS Code to regenerate new vector_db.
+Conversely, 2 separate vector databases can also be created, one for
+adaptation_knowledge and one with mitigation_knowledge; with some changes to
+the code in rag_engine.py
+
+               5.5.   Step 5- Classification
+
+The classify.py code in the src folder of the climateclassifier project, is like the
+brain of the Climate Finance Classifier where the majority of complex task is
+performed. It takes the text from processed text and vulnerabilities.csv saved in
+data\vulnerabilities and decides whether they qualify as climate finance projects,
+focusing on the two main areas: mitigation (reducing greenhouse gas emissions) and
+adaptation (helping communities adapt to climate changes).
+First, the script uses tools like torch for fast computing (CUDA, with CPU fallback),
+transformers for language understanding, and langchain to manage data. It also
+defines folders where it looks for data (e.g., vector_db for a pre-built knowledge
+base constructed in step 4.4, vulnerabilities for district risk info) and sets
+thresholds—like how similar words need to be (e.g., 0.25 for similarity) or how high
+a score must be (1.4) to classify a text segment as climate finance. It also lists
+keywords for mitigation (e.g., “solar,” “renewable”) and adaptation (e.g., “flood
+protection,” “drought-resistant crops”), plus actions tied to specific risks (e.g.,
+“rainwater harvesting” for groundwater issues).
+The process starts with load_vector_store_and_embeddings(), which loads a pre-
+made vector database (like a digital filing cabinet) and a language model to turn
+text into numbers that a computer can compare. This database, built earlier by
+rag_engine.py, holds chunks of text about climate topics.
+
+The classify_single_file() opens a text file (e.g., from vulnerabilities), reads its
+content, and checks which districts are mentioned by looking at a CSV file with
+vulnerability data. If a district has risks (e.g., flood or drought), it notes them down.
+Next, it breaks the text into smaller pieces (segments) using a tokenizer, which
+breaks the full text of the process note into short paragraphs, which the computer
+can handle (up to 512 tokens with a 10-token overlap).
+
+ For each segment, it looks for the keywords we mentioned earlier, using a “fuzzy
+match” to catch similar words (e.g., “solar” might match “solar energy” if they’re
+close enough, based on a 0.7 similarity score). If it finds mitigation keywords, it adds
+0.2 to a mitigation score; for adaptation keywords, it adds another 0.2.
+
+It also checks for ACTIONS-TO-RISK (e.g., “micro-irrigation”) and adds a score (e.g.,
+0.80 for drought) if they match a specific action mentioned in the text segment with
+the pre-defined actions-to-risk for a specific risk that we had added in the code.
+E.g.: If Shimla has a risk of “snowfall”, then the code will look for ACTION-TO-RISK
+that are specific to snowfall and mentioned in the text segment. If found, it will
+
+15 | P a g e
+assign the corresponding adaptation score.
+To make it smarter, it compares each segment to the RAG (Retrieval Augmented
+Generation) vector database using a “cosine similarity” method (a way to measure
+how alike two sets of numbers are). It finds the top 7 similar chunks and takes the
+highest similarity score if it is above 0.25.
+In order to analyse if a segment makes sense in the climate context, we need an LLM
+(Large Language Model) for NLP (Natural Language Processing) tasks, especially for
+encoding and classification. The various types of LLMs available today are:
+
+
+
+
+In this context, since the input process notes are generally 40-50 pages long, a long
+context open source transformer model such as Longformer or BigBird would seem
+to be the most appropriate choice for this project. However, bigger the model,
+larger are the resources it demands, both for training and execution. Since the
+resources available in my system and the bank’s local system (irrespective of the
+bank’s server, since this is a PoC) is less (CPU based, with only 512 MB dedicated
+GPU), hence I shortlisted the following transformers which can be trained in Google
+colab, downloaded, and executed in the local system with minimal resources:
+
+
+
+
+16 | P a g e
+After trying TinyBERT and bert-based-uncased, the results were not satisfactory.
+Hence, I downloaded the pretrained (on 2 million paragraphs of climate related text)
+“distilroberta-base-climate-f” model from Huggingface and trained it on 550 rows
+of dataset {(saved as dataset.xlsx and dataset.txt) in the “manual dataset” folder}
+having the columns of “text” and “label”, where the text contains segments of 200-
+300 words, giving labels of 0 if it is not climate finance (NEGATIVE); and label of 1
+if it is climate finance (mitigation or adaptation POSITIVE) to give an output in my
+desired format.
+
+The training results are as follows:
+ Classification trainer
+
+ Step                     Training Loss
+
+ 10                       0.581600
+
+ 20                       0.564300
+
+ 30                       0.365600
+
+ 40                       0.266500
+
+ 50                       0.168800
+
+ 60                       0.079200
+
+ 70                       0.041300
+
+ 80                       0.029300
+
+ 90                       0.016800
+
+ 100                      0.015900
+
+
+
+17 | P a g e
+ 110                      0.009100
+
+ 120                      0.009100
+
+ 130                      0.008600
+
+Classification model fine-tuned. Evaluation:
+          precision recall f1-score support
+
+         0     1.00    0.57    0.73       7
+         1     0.86    1.00    0.93      19
+
+  accuracy                      0.88      26
+ macro avg        0.93     0.79     0.83     26
+weighted avg       0.90     0.88     0.87     26
+
+The LLM then analyses a segment and gives it a score between 0 and 1 based on its
+relevance to the climate finance context.
+
+After obtaining these scores—keyword matches, RAG similarities, LLM scores and
+action to risk —are averaged (from all corresponding segments having non zero
+scores), added to get a total score, and multiplied with the sector_weights (obtained
+in Step 2, to get a final score (e.g., mitigation might get a 2.60 score and adaptation
+might get a 0.60 score) to calculate final mitigation and adaptation scores.
+Averaging corresponding scores from all non-zero scored segments ensures that false
+positives are penalised, and multiplying with sector weights ensures that if we know
+that a particular activity in RBI BSR code is “no” or 0, then it will be multiplied with
+the corresponding mitigation/adaptation final score, if false positive, to get a final
+score of 0. Similarly, it will multiply the score with a 2 or 3 in case of maybe or yes,
+to raise the final score beyond the 1.4 Classification Threshold set.
+The script finally decides the project’s label. If both scores exceed 1.4, it classifies
+as “Both Mitigation and Adaptation”; if only one does, it is either “Mitigation” or
+“Adaptation”; otherwise, it’s “Not Climate Finance.” It logs each segment’s analysis
+(e.g., matched keywords, scores) and saves the results to a classifications.csv file,
+updating it if it already exists.
+
+                      5.5.1. Scope for modifications:
+
+The bank, may, at its discretion, conduct any of the following modifications to
+improve model functionality:
+
+    1. New keywords can be added inside the lists of Mitigation Keywords or
+       Adaptation Keywords in classify.py
+    2. New ACTION-TO-RISK can be added to cover different aspects of adaptation
+       measures for specific climate hazard vulnerabilities
+    3. Scoring threshold and strictness of checking similarity or fuzzy match can be
+       changed
+    4. The base distilroberta-base-climate-f has been fully trained on 550 rows of
+       dataset. For more efficient results, PEFT (Parameter Efficient Fine Tuning)
+
+18 | P a g e
+       can be carried out on ~3000 rows of dataset ensuring coverage of activities
+       across all RBI BSR sector codes
+    5. Replace the distilroberta-base-climate-f model with a bigger LLM
+    6. Add an option after district checking in Step 3, allowing the user to
+       Accept/Reject/Modify the district of operation of business; or employ other
+       methodologies for district name extraction (via Pin code matching or geopy)
+    7. Add a true RLHF (Reinforcement Learning from Human Feedback), integrated
+       with database/data lake, so that the more notes the model processes, the
+       more it learns.
+
+6. User Interface:
+
+I have used streamlit to run the user interface on localhost in browser, which can be
+accessed through the terminal of VS code by running the following codes:
+
+
+PS C:\Users\Anand\Project\climateclassifier> venv\Scripts\activate
+(venv) PS C:\Users\Anand\Project\climateclassifier> cd ui
+(venv) PS C:\Users\Anand\Project\climateclassifier> streamlit run ap.py
+
+This opens the following page in the browser:
+
+
+
+
+The user needs to click on “Browse files”, and select the file (loan process note) to
+be                                                                          analyzed.
+The Classification results will contain the Classification, BSR Code, relevant scores,
+districts found and their climate hazard vulnerabilities, keywords found along with
+[MIT] for mitigation and [ADAPT] for adaptation.
+
+
+
+
+19 | P a g e
+7. References
+
+ Reserve Bank of India. (2024). Draft disclosure framework on climate-related
+ financial risks https://www.rbi.org.in
+ EU Taxonomy Regulation (Regulation (EU) 2020/852) https://ec.europa.eu
+ International Capital Market Association. (2021). Green Bond Principles 2021
+ https://www.icmagroup.org
+ Joint Report on Multilateral Development Banks’ Climate Finance
+ https://www.mdbclimatefinance.org
+ Loan Market Association. (2021). Green Loan Principles https://www.lma.eu.com
+ Framework           for         India’s       Climate        finance          taxonomy
+ https://dea.gov.in/sites/default/files
+ RBI BSR Codes https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/27930.pdf
+ Poppler utilities documentation https://poppler.freedesktop.org
+ Tesseract documentation https://github.com/tesseract-ocr/tesseract
+ FAISS:        A        library        for       efficient       similarity        search
+ https://github.com/facebookresearch/faiss
+ Sentence-Transformers documentation (all-MiniLM-L6-v2) https://www.sbert.net
+ distilroberta-base-climate-f                                                      model
+ https://huggingface.co/climatebert/distilroberta-base-climate-f
+ IMD, Pune CHVA https://imdpune.gov.in/hazardatlas/index.html
+ BMTPC Vulnerability Atlas https://vai.bmtpc.org/
+ Guidelines on climate risk management. https://ndma.gov.in
+ Streamlit documentation. https://docs.streamlit.io
+ LangChain documentation. https://python.langchain.com/docs
+ PyTorch documentation. https://pytorch.org/docs
+ Pandas documentation. https://pandas.pydata.org/docs
+ Ministry of Earth Sciences, Government of India. (2023). Climate Hazard and
+ Vulnerability Assessment (CHVA) https://www.moes.gov.in
+ Microsoft Visual Studio Code documentation https://code.visualstudio.com/docs
+ Python      Software       Foundation      (2023)     documentation        (v    3.13.5)
+ https://docs.python.org/3/
+ Union      Bank       of      India     Integrated      Annual     Report       2024-25
+ https://www.unionbankofindia.co.in/pdf/Union-Bank-AR-2024-25-ENG-Final.pdf
+ ETH         Zurich          ClimateBERT          report        https://www.research-
+ collection.ethz.ch/handle/20.500.11850/516514
+
+
+
+
+20 | P a g e
+
